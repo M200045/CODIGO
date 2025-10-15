@@ -1,0 +1,125 @@
+def obtener_numeros_del_usuario():
+    """
+    Solicita al usuario la cantidad y los números a ordenar.
+    También pregunta por el criterio de ordenamiento (Ascendente/Descendente).
+    """
+    
+    # 1. Pedir la cantidad de números
+    while True:
+        try:
+            cantidad = int(input("¿Cuántos números deseas ingresar para ordenar? "))
+            if cantidad > 0:
+                break
+            else:
+                print("Por favor, ingresa un número positivo.")
+        except ValueError:
+            print("Entrada no válida. Por favor, ingresa un número entero.")
+
+    lista_a_ordenar = []
+    print(f"\nIngresa los {cantidad} números:")
+
+    # 2. Pedir cada número
+    for i in range(cantidad):
+        while True:
+            try:
+                num = int(input(f"Número {i + 1}: "))
+                lista_a_ordenar.append(num)
+                break
+            except ValueError:
+                print("Entrada no válida. ¡Solo se permiten números enteros!")
+                
+    # 3. Pedir el criterio de ordenamiento (Ascendente/Descendente)
+    while True:
+        orden = input("¿Deseas ordenamiento (A)scendente o (D)escendente? (Escribe A o D): ").strip().upper()
+        if orden in ['A', 'D']:
+            break
+        else:
+            print("Opción no válida. Por favor, ingresa 'A' para ascendente o 'D' para descendente.")
+
+    # Retorna la lista de números y la opción de orden
+    return lista_a_ordenar, orden
+
+# ----------------------------------------------------------------------------------
+
+def ordenar_con_doble_criterio(lista_de_numeros, orden_elegido):
+    """
+    Implementación del Ordenamiento Burbuja manual con doble criterio:
+    1. Pares primero.
+    2. Ordenamiento por valor (Ascendente o Descendente) si tienen la misma paridad.
+    """
+    n = len(lista_de_numeros)
+
+    # Bucle externo del Bubble Sort (Método manual, sin librerías)
+    for i in range(n - 1):
+        # Bucle interno
+        for j in range(n - 1 - i):
+            
+            num_a = lista_de_numeros[j]
+            num_b = lista_de_numeros[j + 1]
+            
+            # Cálculo de la paridad: True si es Par, False si es Impar
+            a_es_par = (num_a % 2) == 0
+            b_es_par = (num_b % 2) == 0
+            
+            debe_intercambiar = False
+            
+            # --- LÓGICA DE INTERCAMBIO (DOS CONDICIONES) ---
+            
+            # 1. CONDICIÓN PRIORITARIA: El impar (A) nunca debe estar antes del par (B)
+            # (A es Impar) AND (B es Par) -> ¡Intercambiar!
+            if (not a_es_par) and (b_es_par):
+                debe_intercambiar = True
+            
+            # 2. DESEMPATE: Si son de la misma paridad, ordenar por valor según la elección
+            elif a_es_par == b_es_par:
+                
+                if orden_elegido == 'A': # Orden Ascendente
+                    # Si A > B, deben intercambiarse para el orden ascendente
+                    if num_a > num_b:
+                        debe_intercambiar = True
+                
+                elif orden_elegido == 'D': # Orden Descendente
+                    # Si A < B, deben intercambiarse para el orden descendente
+                    if num_a < num_b:
+                        debe_intercambiar = True
+            
+            
+            # REALIZAR INTERCAMBIO (Swap)
+            if debe_intercambiar:
+                # Intercambio de elementos
+                lista_de_numeros[j], lista_de_numeros[j + 1] = lista_de_numeros[j + 1], lista_de_numeros[j]
+
+    return lista_de_numeros
+
+# ----------------------------------------------------------------------------------
+
+# Bloque Principal de Ejecución
+if __name__ == "__main__":
+    
+    print("--- 💻 Ordenamiento Burbuja con Doble Criterio Numérico 🤘 ---")
+    
+    continuar = True
+    while continuar:
+        
+        # 1. Obtener la lista de números y el criterio de orden del usuario
+        lista_ingresada_original, orden_seleccionado = obtener_numeros_del_usuario()
+        
+        # Se trabaja sobre una copia (lista_a_ordenar) para ordenar
+        lista_a_ordenar = lista_ingresada_original[:] 
+        
+        print(f"\nLista ingresada: {lista_ingresada_original}")
+        
+        # 2. Ordenar la lista (Usando el método manual)
+        lista_ordenada = ordenar_con_doble_criterio(lista_a_ordenar, orden_seleccionado)
+        
+        # 3. Mostrar el resultado
+        criterio = "Ascendente" if orden_seleccionado == 'A' else "Descendente"
+        print(f"Lista ordenada (Pares primero, {criterio}): {lista_ordenada}")
+        
+        # 4. Preguntar si quiere continuar con la respuesta específica
+        print("\n¿Quieres continuar con otro ordenamiento?")
+        respuesta = input("Responde 'ahuevo carnal' para seguir o 'ahi cortala carnal' para terminar: ").strip().lower()
+        
+        if respuesta != "ahuevo carnal":
+            print("Ahi cortala carnal. ¡Nos vemos!")
+            continuar = False
